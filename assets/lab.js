@@ -17,6 +17,14 @@ export const PRESETS = {
   overfit: { title: 'Zero loss, wrong answer', settings: { problem: 'wave', parameter: 8, optimiser: 'bfgs', fourier: 8, points: 20, budget: 300 }, text: 'The loss falls to almost nothing because the equation holds at the 20 points, and only there. Raise the number of points to 100 and train again.' },
 };
 
+/** Shown once the problem or the mode no longer matches the chosen example. */
+const OWN = {
+  physics: () => 'No solution data at all. The network only knows the equation and its two boundary conditions.',
+  data: () => 'An ordinary network fitted to the sensors. It does not know the equation or the boundary conditions.',
+  both: () => 'The sensors, the equation and the boundary conditions are trained together.',
+  inverse: symbol => `The value of ${symbol} is hidden from the network. It is trained together with the weights.`,
+};
+
 export class Lab {
   constructor(host, preset = 'first', { full = false } = {}) {
     this.host = host; this.full = full;
@@ -32,7 +40,8 @@ export class Lab {
   }
 
   build() {
-    const s = this.s, P = PROBLEMS[s.problem], full = this.full;
+    const s = this.s, P = PROBLEMS[s.problem], full = this.full, start = { ...DEFAULTS, ...PRESETS[this.preset].settings };
+    const own = s.problem !== start.problem || s.mode !== start.mode;
     const seg = (key, items, after) => {
       const g = el('div', { class: 'seg', role: 'group' });
       for (const [v, name] of items) g.append(el('button', { type: 'button', 'aria-pressed': String(s[key] === v), onclick: () => { s[key] = v; after?.(); this.build(); this.reset(); } }, name));
@@ -51,8 +60,8 @@ export class Lab {
     this.plot = el('div'); this.curve = el('div');
     const sensors = s.mode !== 'physics';
     this.host.replaceChildren(
-      ...(full ? [el('div', { class: 'seg strip', role: 'group', 'aria-label': 'Examples' }, ...Object.entries(PRESETS).map(([k, p]) => el('button', { type: 'button', 'aria-pressed': String(k === this.preset), onclick: () => this.load(k) }, p.title)))] : [el('p', { class: 'title' }, el('b', {}, PRESETS[this.preset].title))]),
-      el('p', { style: 'margin:12px 0' }, PRESETS[this.preset].text),
+      ...(full ? [el('div', { class: 'seg strip', role: 'group', 'aria-label': 'Examples' }, ...Object.entries(PRESETS).map(([k, p]) => el('button', { type: 'button', 'aria-pressed': String(!own && k === this.preset), onclick: () => this.load(k) }, p.title)))] : [el('p', { class: 'title' }, el('b', {}, own ? 'Your own settings' : PRESETS[this.preset].title))]),
+      el('p', { style: 'margin:12px 0' }, own ? OWN[s.mode](P.symbol) : PRESETS[this.preset].text),
       el('div', { class: 'eq' }, `$$${P.equation}$$`),
       this.plot,
       el('div', { class: 'row', style: 'margin:10px 0' }, this.run, el('button', { type: 'button', class: 'button', onclick: () => { s.seed++; this.reset(); } }, 'New start')),
