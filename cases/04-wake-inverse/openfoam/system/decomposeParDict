@@ -1,0 +1,5 @@
+FoamFile { version 2.0; format ascii; class dictionary; object decomposeParDict; }
+
+numberOfSubdomains 4;
+method          simple;         // needs no extra library, unlike scotch
+coeffs          { n (4 1 1); }

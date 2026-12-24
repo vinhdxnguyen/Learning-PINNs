@@ -1,0 +1,26 @@
+FoamFile { version 2.0; format ascii; class volVectorField; object U; }
+
+dimensions      [0 1 -1 0 0 0 0];
+internalField   uniform (0.2 0 0);
+
+boundaryField
+{
+    // u(y) = 4 Um y (H - y) / H^2 with Um = 0.3 and H = 0.41 (mean velocity 0.2),
+    // written as 2.926829268 y - 7.138607971 y^2: pairs of (coefficients) (exponents)
+    inlet
+    {
+        type        fixedProfile;
+        profile     polynomial
+        (
+            ((2.926829268 0 0) (1 0 0))
+            ((-7.138607971 0 0) (2 0 0))
+        );
+        direction   (0 1 0);
+        origin      0;
+        value       uniform (0.2 0 0);
+    }
+    outlet          { type zeroGradient; }
+    walls           { type noSlip; }
+    cylinder        { type noSlip; }
+    frontAndBack    { type empty; }
+}

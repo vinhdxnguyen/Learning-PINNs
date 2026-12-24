@@ -1,0 +1,8 @@
+__pycache__/
+results/
+cases/01-fin/pinn_fin
+cases/*/openfoam/log.*
+cases/*/openfoam/seconds
+cases/*/openfoam/processor*/
+cases/*/openfoam/constant/polyMesh/
+cases/*/openfoam/[1-9]*/

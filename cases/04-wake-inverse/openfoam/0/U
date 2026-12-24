@@ -1,0 +1,13 @@
+FoamFile { version 2.0; format ascii; class volVectorField; object U; }
+
+dimensions      [0 1 -1 0 0 0 0];
+internalField   uniform (1 0.1 0);      // the small cross-flow starts the vortex shedding early
+
+boundaryField
+{
+    inlet           { type fixedValue; value uniform (1 0 0); }
+    outlet          { type inletOutlet; inletValue uniform (0 0 0); value uniform (1 0 0); }
+    sides           { type slip; }
+    cylinder        { type noSlip; }
+    frontAndBack    { type empty; }
+}
